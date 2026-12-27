@@ -3,7 +3,8 @@ FROM ghcr.io/astral-sh/uv:python3.11-bookworm-slim@sha256:b34f5698ed01a8d37f11c8
 # Set the working directory to /app
 WORKDIR /app
 
-RUN apt update && apt install -y make
+# libatomic1 is needed by the Node version that pyright downloads
+RUN apt update && apt install -y make libatomic1
 
 # Enable bytecode compilation
 ENV UV_COMPILE_BYTECODE=1
