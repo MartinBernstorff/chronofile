@@ -41,12 +41,3 @@ docker_ci: ## Run all checks in docker
 #########################
 # End template makefile #
 #########################
-
-docker_build:
-	docker build -t ghcr.io/martinbernstorff/chronofile:latest .
-
-docker_deploy: docker_build
-	docker compose up -d
-
-docker_smoketest: docker_build
-	docker compose run app --dry-run

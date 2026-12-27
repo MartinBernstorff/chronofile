@@ -1,4 +1,5 @@
 import logging
+import pathlib
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol, Sequence
@@ -7,7 +8,7 @@ import devtools
 import pytz
 from gcsa.event import Event as GCSAEvent
 from gcsa.google_calendar import GoogleCalendar
-from google.oauth2.credentials import Credentials
+from google.oauth2.service_account import Credentials
 from iterpy.arr import Arr
 
 from chronofile.event import DestinationEvent
@@ -88,20 +89,13 @@ class DestinationClient(Protocol):
 @dataclass
 class GcalClient(DestinationClient):
     calendar_id: str
-    client_id: str
-    client_secret: str
-    refresh_token: str
+    key_file: str  # The JSON key of a service account that the calendar is shared with
 
     def __post_init__(self):
         self._client = GoogleCalendar(
             default_calendar=self.calendar_id,
-            credentials=Credentials(
-                token=None,
-                refresh_token=self.refresh_token,
-                token_uri="https://oauth2.googleapis.com/token",
-                scopes=required_scopes,
-                client_id=self.client_id,
-                client_secret=self.client_secret,
+            credentials=Credentials.from_service_account_file(  # type: ignore
+                str(pathlib.Path(self.key_file).expanduser()), scopes=required_scopes
             ),
         )
 

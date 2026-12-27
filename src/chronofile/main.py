@@ -12,12 +12,16 @@ import chronofile.diff as diff
 from chronofile.commands.sync_logic import log, pipeline, try_activitywatch
 from chronofile.config import Config
 from chronofile.destinations import gcal
-from chronofile.destinations.gcal.auth import print_refresh_token
 
 if TYPE_CHECKING:
     from chronofile.sources.source import EventSource
 
 app = typer.Typer()
+
+
+@app.callback()
+def main():
+    """Keep `sync` a named subcommand, although it is the only one."""
 
 
 @app.command()
@@ -26,9 +30,7 @@ def sync(
         Optional[str], typer.Argument(envvar="ACTIVITYWATCH_BASE_URL")
     ],
     gcal_email: Annotated[str, typer.Argument(envvar="GCAL_EMAIL")],
-    gcal_client_id: Annotated[str, typer.Argument(envvar="GCAL_CLIENT_ID")],
-    gcal_client_secret: Annotated[str, typer.Argument(envvar="GCAL_CLIENT_SECRET")],
-    gcal_refresh_token: Annotated[str, typer.Argument(envvar="GCAL_REFRESH_TOKEN")],
+    gcal_key_file: Annotated[str, typer.Argument(envvar="GCAL_KEY_FILE")],
     config_path: Annotated[str, typer.Argument(envvar="CONFIG_PATH")] = "config.toml",
     dry_run: bool = False,
     watch: Annotated[bool, typer.Option(envvar="WATCH")] = False,
@@ -50,9 +52,7 @@ def sync(
 
     destination_client = gcal.GcalClient(
         calendar_id=gcal_email,
-        client_id=gcal_client_id,
-        client_secret=gcal_client_secret,
-        refresh_token=gcal_refresh_token,
+        key_file=gcal_key_file,
     )
 
     changes = pipeline(
@@ -92,18 +92,7 @@ def sync(
         sync(
             activitywatch_base_url=activitywatch_base_url,
             gcal_email=gcal_email,
-            gcal_client_id=gcal_client_id,
-            gcal_client_secret=gcal_client_secret,
-            gcal_refresh_token=gcal_refresh_token,
+            gcal_key_file=gcal_key_file,
             dry_run=dry_run,
             watch=watch,
         )
-
-
-@app.command()
-def gcal_auth(
-    gcal_client_id: Annotated[str, typer.Argument(envvar="GCAL_CLIENT_ID")],
-    gcal_client_secret: Annotated[str, typer.Argument(envvar="GCAL_CLIENT_SECRET")],
-):
-    logging.info("Getting refresh token")
-    print_refresh_token(client_id=gcal_client_id, client_secret=gcal_client_secret)

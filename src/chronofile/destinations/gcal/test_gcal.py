@@ -18,9 +18,7 @@ def _skip_if_no_gcal_credentials():  # type: ignore
     if any(
         os.environ.get(key) is None
         for key in [
-            "GCAL_CLIENT_ID",
-            "GCAL_CLIENT_SECRET",
-            "GCAL_REFRESH_TOKEN",
+            "GCAL_KEY_FILE",
             "TEST_CALENDAR_ID",
         ]
     ):
@@ -48,9 +46,7 @@ def _clean_test_interval(
 def test_client_sync(system_timezone: pytz.BaseTzInfo, base_event: "ChronofileEvent"):
     client = GcalClient(
         calendar_id=os.environ["TEST_CALENDAR_ID"],
-        client_id=os.environ["GCAL_CLIENT_ID"],
-        client_secret=os.environ["GCAL_CLIENT_SECRET"],
-        refresh_token=os.environ["GCAL_REFRESH_TOKEN"],
+        key_file=os.environ["GCAL_KEY_FILE"],
     )
 
     # Update the system timezone
